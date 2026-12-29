@@ -3,24 +3,24 @@
   "case_study_id": "BKT-1",
   "group_code": "173820_n27",
   "members": [
-    "202414049",
-    "202414079",
-    "202414050"
+    "173820_n27_tv1",
+    "173820_n27_tv2",
+    "173820_n27_tv3"
   ],
   "scenario": "khong_ap_dung",
   "submitted_at": "2026-11-17",
   "member_details": [
     {
-      "name": "Phạm Huy Đức",
-      "student_id": "202414049"
+      "name": "Thành viên 1",
+      "student_id": "173820_n27_tv1"
     },
     {
-      "name": "Trần Nguyễn Hoàng Hải",
-      "student_id": "202414079"
+      "name": "Thành viên 2",
+      "student_id": "173820_n27_tv2"
     },
     {
-      "name": "Đào Việt Đức",
-      "student_id": "202414050"
+      "name": "Thành viên 3",
+      "student_id": "173820_n27_tv3"
     }
   ]
 }

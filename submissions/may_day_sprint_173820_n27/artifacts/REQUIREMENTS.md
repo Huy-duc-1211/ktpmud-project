@@ -4,7 +4,7 @@
 |---|---|
 | Cuộc thi | KTPMUD Hack Marathon 2026, Track A — Dr May Day: Rule Engine Sprint |
 | Mã nhóm | `173820_n27` |
-| Người phụ trách | Huy Đức |
+| Người phụ trách | TV1 |
 | Mốc bàn giao | M1-01, Checkpoint 1, ngày 08/11/2026 |
 | Phiên bản | Revision 04 — cập nhật cách trình bày và nguồn Issue #31 |
 | Mốc đối chiếu | Ứng viên Freeze: `4be2751f76e540a563de9f09f24935753f80a2e7`, đối chiếu 19/11/2026; chưa phải SHA/tag cuối. Mốc PC-2 `7a8da1e`, mốc thiết kế `ee409e4c` được giữ để truy vết. |
@@ -238,7 +238,7 @@ ContextVar là hướng triển khai đã được chọn ngoài PatientInput. C
 
 Fail-closed có kiểm soát chỉ áp dụng module bài thi synthetic; không mặc nhiên áp dụng sản phẩm y tế thực tế. Path audit cấu hình ngoài input, trong vùng dữ liệu sinh của lần chạy, độc lập working directory; test dùng file/thư mục riêng, không commit runtime log. V1 ghi tuần tự, quyền sở hữu writer/file rõ; không cam kết thread/process-safe khi ghi chung file. [L OPEN-03–OPEN-06]
 
-**JSONL sau ghi dở — Leader chọn hướng Hải:** Với writer một tiến trình ghi tuần tự, giữ nguyên phần đuôi cũ; nếu byte cuối chưa là newline thì thêm dấu phân cách trước record mới, không tự xóa đuôi. Record mới phải đọc được riêng; file có dòng hỏng vẫn không toàn vẹn. Công cụ đọc có thể bỏ qua dòng sai, báo số/vị trí dòng lỗi không tiết lộ nội dung, tiếp tục đọc dòng khác. Lỗi I/O vẫn fail-closed; không cam kết concurrency. PR #7 đã có test file thật và truy vấn dòng lỗi trong [test audit](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/tests/test_audit.py); benchmark full-path có số đo sơ bộ, cần đối chiếu SHA freeze. Đây là chính sách nhóm, không phải quy định riêng của thầy.
+**JSONL sau ghi dở — Leader chọn hướng TV2:** Với writer một tiến trình ghi tuần tự, giữ nguyên phần đuôi cũ; nếu byte cuối chưa là newline thì thêm dấu phân cách trước record mới, không tự xóa đuôi. Record mới phải đọc được riêng; file có dòng hỏng vẫn không toàn vẹn. Công cụ đọc có thể bỏ qua dòng sai, báo số/vị trí dòng lỗi không tiết lộ nội dung, tiếp tục đọc dòng khác. Lỗi I/O vẫn fail-closed; không cam kết concurrency. PR #7 đã có test file thật và truy vấn dòng lỗi trong [test audit](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/tests/test_audit.py); benchmark full-path có số đo sơ bộ, cần đối chiếu SHA freeze. Đây là chính sách nhóm, không phải quy định riêng của thầy.
 
 Writer M2 hoàn tất open append/write/close theo từng record trước khi public call báo thành công; lỗi write/flush/close phải được nhận biết theo fail-closed. Không retry vô hạn, không thêm trường audit hoặc mặc định fsync/durability sau mất điện. [L OPEN-09]
 
@@ -342,7 +342,7 @@ TA-EX-01–13 ở §5.1 là ví dụ/ánh xạ yêu cầu để đối chiếu v
 
 ### 8.1. Bàn giao test và nguồn hiện hành
 
-Baseline lịch sử của TASK 02G/02E: [nhánh Hải tại commit 768f196e6a9ec3b1142c44399ce8288f7cc2e87e](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/tree/768f196e6a9ec3b1142c44399ce8288f7cc2e87e/docs/m1-hai), gồm 157 ca chính và 81 ca logic nội bộ riêng. Baseline này là nguồn của sáu oracle §8.2.
+Baseline lịch sử của TASK 02G/02E: [nhánh TV2 tại commit 768f196e6a9ec3b1142c44399ce8288f7cc2e87e](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/tree/768f196e6a9ec3b1142c44399ce8288f7cc2e87e/docs/m1-hai), gồm 157 ca chính và 81 ca logic nội bộ riêng. Baseline này là nguồn của sáu oracle §8.2.
 
 Nguồn thiết kế hiện hành: [PR #3 — đã merge](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/pull/3) có [175 ca chính](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/61b6b9ff2d0ef62ee1794d7b7b68eb74d814429e/docs/m1-hai/M1/TEST_CASES.csv) theo [Test Plan](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/61b6b9ff2d0ef62ee1794d7b7b68eb74d814429e/docs/m1-hai/M1/TEST_PLAN.md) và bộ [81 ca logic nội bộ](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/61b6b9ff2d0ef62ee1794d7b7b68eb74d814429e/docs/m1-hai/M2/INTERNAL_STATE_CASES.csv) riêng. [PR #4 — đã merge](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/pull/4) có [QA Matrix tại commit của PR #4](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/d7f7e34860c3878cdbc07b4486f785cf4ae1ca99/docs/m1-qa/QA_MATRIX_M1_CODEX_FINAL_CANDIDATE.xlsx) để truy vết A-01–A-11. Workbook sau đổi tên tại commit `912ad08` là [snapshot lịch sử](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/912ad0847409002de195a91483dcf8fba4c073d9/docs/m1-qa/QA_MATRIX.xlsx); các mục thực thi `NOT RUN` là trạng thái tại mốc đó. [QA Matrix hiện hành](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/qa/QA_MATRIX.xlsx) đã có đối chiếu ứng viên 19/11; xem [báo cáo thực thi](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/qa/EXECUTION_REVIEW.md). Link PR #4 ở trên giữ để truy vết. PEND-001→PHAN_VE/R02-PV; PEND-002/007→THEO_DOI/null; PEND-003/004→PHAN_VE/R01-PV; PEND-005/006→PHAN_VE/R02-PV theo TA.
 
@@ -352,7 +352,7 @@ Lịch sử: đối chiếu baseline 2c6685e55af47eea55ffeea63c250272a4e71fe3 t�
 
 ### 8.2. Sáu expected D13-E đã được Leader phê duyệt — bàn giao TASK 02E
 
-**APPROVED BY LEAD — D13-E — 09/11/2026.** Với đúng fixture tại nhánh Hải commit 768f196e6a9ec3b1142c44399ce8288f7cc2e87e, tuổi/HATT đủ như đang có, các expected sau được chốt ở mức policy. Tại mốc M1, test cases và QA Matrix đã đồng bộ qua PR #3/#4 nhưng chưa xác nhận expected bằng runtime. Sau đó PR #7 bổ sung pytest; xem `TEST_REPORT.md` trong hồ sơ nộp bài cho kết quả và giới hạn theo SHA. Review trên GitHub được ghi nhận theo tài khoản, không thay thế kết quả kiểm thử thực tế.
+**APPROVED BY LEAD — D13-E — 09/11/2026.** Với đúng fixture tại nhánh TV2 commit 768f196e6a9ec3b1142c44399ce8288f7cc2e87e, tuổi/HATT đủ như đang có, các expected sau được chốt ở mức policy. Tại mốc M1, test cases và QA Matrix đã đồng bộ qua PR #3/#4 nhưng chưa xác nhận expected bằng runtime. Sau đó PR #7 bổ sung pytest; xem `TEST_REPORT.md` trong hồ sơ nộp bài cho kết quả và giới hạn theo SHA. Review trên GitHub được ghi nhận theo tài khoản, không thay thế kết quả kiểm thử thực tế.
 
 | Test ID | muc_do | rule_id | Attribution / explanation bắt buộc |
 |---|---|---|---|
@@ -365,7 +365,7 @@ Lịch sử: đối chiếu baseline 2c6685e55af47eea55ffeea63c250272a4e71fe3 t�
 
 SUCCESS chỉ khi thao tác phân loại hợp lệ và writer hoàn tất. Các dòng trên không tạo status audit mới. Thiết kế và expected hiện hành tiếp tục yêu cầu helper của MISS-009 giữ R01/R02 UNKNOWN, không đổi thành TRUE chỉ để khớp `rule_id` canonical; khi triển khai M2 phải có negative explanation assertions tương ứng. Thầy yêu cầu cập nhật quy tắc Issue #31 trong `DECISIONS.md` và có ít nhất một test tự động cho ca thiếu khóa. `MISS-009` là ca thiết kế được chuyển vào bộ test; [Integration Test Plan hiện hành](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/testing/INTEGRATION_TEST_PLAN.md) ghi `INT-018` kiểm mức/mã, helper và audit, còn `INT-021` kiểm nội dung `ly_do`. [Bản ghim trước cập nhật](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/912ad0847409002de195a91483dcf8fba4c073d9/docs/m1-hai/M2/INTEGRATION_TEST_PLAN.md) là nguồn lịch sử. Đây là kế hoạch kiểm chứng, chưa phải kết quả chạy.
 
-Ba cặp mức/mã từ baseline Hải được giữ nguyên và Leader phê duyệt. Sau đó thầy xác nhận `PHAN_VE / R01-PV` cho trường hợp thiếu khóa của MISS-009 tại Issue #31; không suy rộng xác nhận đó thành phê duyệt toàn bộ sáu ca hoặc toàn bộ D13-E.
+Ba cặp mức/mã từ baseline TV2 được giữ nguyên và Leader phê duyệt. Sau đó thầy xác nhận `PHAN_VE / R01-PV` cho trường hợp thiếu khóa của MISS-009 tại Issue #31; không suy rộng xác nhận đó thành phê duyệt toàn bộ sáu ca hoặc toàn bộ D13-E.
 
 ## 9. Cơ sở yêu cầu và trạng thái phê duyệt
 
@@ -398,7 +398,7 @@ Tiêu đề R03 nói dị nguyên đã biết nhưng biểu thức dùng co_di_n
 | Unexpected internal exception trước audit thành công | Residual implementation risk / review item: Leader chọn thử ghi INTERNAL_ERROR cho lỗi bất ngờ ở validator hoặc rule, giữ bốn trường; ghi thành công thì báo RuntimeError, audit thất bại ưu tiên AuditError an toàn; không log payload, cần peer review và test |
 | Nhầm review tài liệu với nghiệm thu | Ghi nhận `VERIFIED` cho A-11 theo README tại §7. A-01 đến A-10 tiếp tục cần bằng chứng theo từng tiêu chí. Nghiệm thu phạm vi của TA cần xác nhận riêng. |
 | Nguồn snapshot lịch sử hoặc tài liệu liên quan còn policy cũ | Giữ snapshot là lịch sử. ADR, Test Plan, test cases và QA Matrix đã cập nhật chính sách chọn mã ở mức thiết kế; tiếp tục review và không dùng expected cũ làm chính sách hiện hành. |
-| AI-use hoặc phối hợp thiếu bằng chứng | Ghi công cụ/phạm vi/kiểm chứng/quyết định và người chịu trách nhiệm thực tế; Huy review nguồn, Hải M1-02, Việt Đức M1-03 |
+| AI-use hoặc phối hợp thiếu bằng chứng | Ghi công cụ/phạm vi/kiểm chứng/quyết định và người chịu trách nhiệm thực tế; TV1 review nguồn, TV2 M1-02, TV3 M1-03 |
 
 | Ký hiệu | Nguồn và phiên bản |
 |---|---|

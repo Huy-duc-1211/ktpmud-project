@@ -28,7 +28,7 @@ Cả hai lượt thấp hơn ngưỡng p95 <100 ms **trong môi trường đã k
 
 ## 4. A-01–A-11 và việc còn chờ
 
-[QA Matrix](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/qa/QA_MATRIX.xlsx) ghi 11 AC `PASS` **trên ứng viên**, 63/64 ca QA và 55/60 checklist `PASS`. Một ca QA (`QA-033`) và năm checklist (`CHK-029/039/042/045/060`) còn `BLOCKED` trong workbook tại tag: các dòng yêu cầu SHA chưa được sửa hồi tố sau khi tag xuất hiện; các dòng còn lại thiếu record peer technical review/mapping từ thành viên. Các câu giải thích `ly_do` đã được Leader rà ngữ nghĩa; không biến lượt rà đó thành review cá nhân của Hải/Việt Đức.
+[QA Matrix](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/qa/QA_MATRIX.xlsx) ghi 11 AC `PASS` **trên ứng viên**, 63/64 ca QA và 55/60 checklist `PASS`. Một ca QA (`QA-033`) và năm checklist (`CHK-029/039/042/045/060`) còn `BLOCKED` trong workbook tại tag: các dòng yêu cầu SHA chưa được sửa hồi tố sau khi tag xuất hiện; các dòng còn lại thiếu record peer technical review/mapping từ thành viên. Các câu giải thích `ly_do` đã được Leader rà ngữ nghĩa; không biến lượt rà đó thành review cá nhân của TV2/TV3.
 
 | AC | Tự đánh giá trên tag | Bằng chứng và giới hạn |
 |---|---|---|

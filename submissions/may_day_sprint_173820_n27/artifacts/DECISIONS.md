@@ -8,10 +8,10 @@
 |---|---|
 | Nhóm / sản phẩm | `173820_n27` · Dr May Day Rule Engine — Track A |
 | Phiên bản | M1 Revision 04 — cập nhật lựa chọn mã sau Issue #31 và rà soát tài liệu |
-| Chủ trì | Lead (Huy Đức); Dev (Hải); QA (Việt Đức) |
+| Chủ trì | Lead (TV1); Dev (TV2); QA (TV3) |
 | Starter | `fossbk-spec/ktpmud-bkt-ruleengine-starter`, tag `bkt-2026-v1`, SHA `1c0a5b11fe8ea2b8a3126665cfe13ff551ad3469` |
 | Trạng thái tài liệu | PR #1–#4 đã merge ngày 10/11/2026; mốc tích hợp M1 `9bc4fc186415d7a13cd9d49692c50f3c945ddf7b`. ADR ghi nhận cập nhật chọn mã sau Issue #31, đối chiếu Requirements tại `45e0870e0cae2c95b070c424e0de38e3c763bc9d`. |
-| Phê duyệt và giới hạn | Leader phê duyệt D13-E ngày 09/11 và sau Issue #31 cập nhật cách chọn mã; có approval PR từ `nvldvc` và comment của Leader trên các PR M1; chưa có bằng chứng cả Hải và Việt Đức đã review kỹ thuật vòng cuối. PR #7 đã merge; [CI tại `7a8da1e`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/actions/runs/44114089165) đạt 490 test, 3 test Windows skip. [Benchmark ứng viên `4be2751`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/testing/BENCHMARK_REPORT.md) có 1.000 mẫu và p95 dưới ngưỡng trong môi trường khai báo; chưa nghiệm thu SHA/tag Freeze. |
+| Phê duyệt và giới hạn | Leader phê duyệt D13-E ngày 09/11 và sau Issue #31 cập nhật cách chọn mã; có approval PR từ `nvldvc` và comment của Leader trên các PR M1; chưa có bằng chứng cả TV2 và TV3 đã review kỹ thuật vòng cuối. PR #7 đã merge; [CI tại `7a8da1e`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/actions/runs/44114089165) đạt 490 test, 3 test Windows skip. [Benchmark ứng viên `4be2751`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/testing/BENCHMARK_REPORT.md) có 1.000 mẫu và p95 dưới ngưỡng trong môi trường khai báo; chưa nghiệm thu SHA/tag Freeze. |
 
 **Thứ tự nguồn:** Đề/Decision Table và làm rõ chính thức tại [Issue #15](https://github.com/fossbk-spec/ktpmud-project/issues/15#issuecomment-6722429248), [Issue #31](https://github.com/fossbk-spec/ktpmud-project/issues/31#issuecomment-6796604002) được ưu tiên trong phạm vi nội dung được làm rõ; tiếp theo là chính sách nhóm đã duyệt và các đề xuất. D01–D03 được TA làm rõ. Issue #31 làm rõ lựa chọn mã đại diện khi thiếu khóa boolean; việc áp dụng vào ca vừa có rule chắc chắn vừa có rule ưu tiên cao hơn chỉ có thể thỏa là quyết định nhóm. Không coi toàn bộ D13-E hoặc kiến trúc audit được TA phê duyệt. Merge PR không đồng nghĩa TA nghiệm thu hoặc mọi AC đạt.
 
@@ -84,7 +84,7 @@ Tại mốc thiết kế M1, `rule_engine/classifier.py` vẫn là stub và test
 
 ## 5. Các quyết định kiến trúc (Architecture Decision Records)
 
-Các phương án thay thế và lập luận dưới đây là hồ sơ thiết kế đã tích hợp vào M1. Hướng lựa chọn đã được Leader duyệt qua nguồn ghi ở mỗi ADR; phần kiểm chứng kỹ thuật của Hải/Việt Đức và chi tiết triển khai còn cần review thực chất. Tích hợp tài liệu không đồng nghĩa AC được nghiệm thu.
+Các phương án thay thế và lập luận dưới đây là hồ sơ thiết kế đã tích hợp vào M1. Hướng lựa chọn đã được Leader duyệt qua nguồn ghi ở mỗi ADR; phần kiểm chứng kỹ thuật của TV2/TV3 và chi tiết triển khai còn cần review thực chất. Tích hợp tài liệu không đồng nghĩa AC được nghiệm thu.
 
 ### 5.1. D04 — Validation input nghiêm ngặt
 
@@ -98,7 +98,7 @@ Các phương án thay thế và lập luận dưới đây là hồ sơ thiết
 | Lý do lựa chọn | Đầu vào nhỏ, cố định và giả lập cho phép yêu cầu bên gọi cung cấp đúng kiểu. Validation nghiêm giúp tìm lỗi sớm và giữ bằng chứng phân loại theo dữ liệu thực nhận. Các miền số là policy dữ liệu của nhóm, tách khỏi ngưỡng lâm sàng trong D. |
 | Hệ quả / đánh đổi | Giữ kiểm tra số hữu hạn, loại bool khỏi miền số và phân biệt unavailable với invalid thực sự. Tuổi missing/null có output TA quy định; thiếu current BP/nền không tự hạ Tầng 2 đã xác nhận. Không tự đổi current BP=0 thành invalid; baseline=0 vẫn ValueError theo policy số đã duyệt. |
 | Rủi ro / giảm thiểu | Validator cũ có thể nhận bool như số hoặc còn loại age/boolean null. Kiểm tra toàn bộ input, không bỏ qua field invalid không liên quan dù đã chứng minh rule; giữ message/chaining không chứa giá trị lâm sàng thô. Không gán INVALID_INPUT chỉ vì missing/null được phép. |
-| Kiểm chứng dự kiến | Test missing/null/non-null invalid, miền số/tuổi lẻ/khóa lạ/unrelated invalid và privacy. Nguồn Hải hiện có 36 invalid=28 TypeError+8 ValueError khi audit thành công; INV nullable và AUD-002 fixture đã thay được bàn giao ở §9.3. Lỗi kép theo OPEN-03. Sau mốc M1, PR #7 đã có [test validation và audit](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/tests/test_audit.py); xem TEST_REPORT cho kết quả và giới hạn. |
+| Kiểm chứng dự kiến | Test missing/null/non-null invalid, miền số/tuổi lẻ/khóa lạ/unrelated invalid và privacy. Nguồn TV2 hiện có 36 invalid=28 TypeError+8 ValueError khi audit thành công; INV nullable và AUD-002 fixture đã thay được bàn giao ở §9.3. Lỗi kép theo OPEN-03. Sau mốc M1, PR #7 đã có [test validation và audit](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/tests/test_audit.py); xem TEST_REPORT cho kết quả và giới hạn. |
 | Truy vết | Q FR-07; NFR-02, NFR-03, NFR-05; A-04, A-07. |
 | Nguồn / trạng thái | APPROVED BY LEAD — PARTIALLY SUPERSEDED BY TA. TA §§2–5 thay chính sách null tuổi/boolean cũ; mapping lỗi, miền số và OPEN-03 giữ phần đã duyệt. [TA](https://github.com/fossbk-spec/ktpmud-project/issues/15#issuecomment-6722429248); Q §§3, 4.3, 8.1; L. Không coi toàn bộ D04 bị hủy. |
 
@@ -113,7 +113,7 @@ Các phương án thay thế và lập luận dưới đây là hồ sơ thiết
 | Phương án khác | Một hàm lớn giảm số điểm gọi nhưng trộn nhánh nghiệp vụ với I/O. Một hệ thống lớp/plugin tổng quát hỗ trợ mở rộng nhưng thêm abstraction và chi phí bảo trì chưa có nhu cầu trong bài. |
 | Lý do lựa chọn | Ranh giới theo validation, rule, quyết định kết quả, giải thích và audit cho phép review trực tiếp từng phần theo Q. Số quy tắc nhỏ nên chưa có căn cứ xây framework rule tổng quát. |
 | Hệ quả / đánh đổi | Các phần thuần dễ unit test, lỗi dễ định vị. Chi phí là định nghĩa ranh giới và bảo đảm các hàm phối hợp đúng, không tạo nhiều bước chỉ để chuyển dữ liệu qua lại. |
-| Rủi ro / giảm thiểu | Helper quá vụn hoặc trạng thái ẩn làm khó review. Hải chọn số lượng/tên helper tối thiểu; Việt Đức review testability và đường giao thoa core/audit. Kiểm chứng public orchestration cùng provider, không chỉ helper. |
+| Rủi ro / giảm thiểu | Helper quá vụn hoặc trạng thái ẩn làm khó review. TV2 chọn số lượng/tên helper tối thiểu; TV3 review testability và đường giao thoa core/audit. Kiểm chứng public orchestration cùng provider, không chỉ helper. |
 | Kiểm chứng dự kiến | Review signature không đổi; gọi trực tiếp vẫn audit; explicit session dùng cùng UUID, call độc lập dùng UUID mới và reset sau exception; rule test thuần và public integration test. Sau mốc M1, PR #7 đã có code và kết quả chạy; xem TEST_REPORT cho bằng chứng theo SHA. |
 | Truy vết | Q FR-01–FR-09; NFR-04, NFR-05; A-01, A-02, A-07–A-09. |
 | Nguồn / trạng thái | APPROVED BY LEAD theo G D05, Q §4.3 và L; OPEN-01/02/07 ngày 08/11/2026 là APPROVED BY LEAD — PENDING PEER TECHNICAL REVIEW. Tên helper/module là chi tiết triển khai nhỏ, không phải hướng kiến trúc chưa chọn. |
@@ -158,7 +158,7 @@ Triển khai dùng một gốc tuyệt đối từ thư mục người dùng do 
 
 Cho phép override path qua cấu hình provider/writer bên ngoài PatientInput cho test/demo; không đổi `classify(patient)` hoặc chín input keys. Mặc định và override đều phải tránh lưu runtime audit vào repository. Nếu không xác định/tạo/ghi được đích hợp lệ thì giữ fail-closed, không bỏ audit hoặc fallback về working directory/repository để báo thành công.
 
-Kiểm chứng M2: direct call không cấu hình path; đổi working directory vẫn xác định đúng gốc; override test/demo ở thư mục riêng ngoài repository; lỗi tạo thư mục/mở/ghi/đóng vẫn không báo thành công. README code đã mô tả nơi lưu mặc định, cấu hình/override và hành vi khi không ghi được file. Phân công Hải, Việt Đức và Huy ở kế hoạch ban đầu không tự chứng minh từng người đã hoàn tất review; tiếp tục đối chiếu kết quả test và SHA freeze.
+Kiểm chứng M2: direct call không cấu hình path; đổi working directory vẫn xác định đúng gốc; override test/demo ở thư mục riêng ngoài repository; lỗi tạo thư mục/mở/ghi/đóng vẫn không báo thành công. README code đã mô tả nơi lưu mặc định, cấu hình/override và hành vi khi không ghi được file. Phân công TV2, TV3 và TV1 ở kế hoạch ban đầu không tự chứng minh từng người đã hoàn tất review; tiếp tục đối chiếu kết quả test và SHA freeze.
 
 #### 5.4.2. Ghi tiếp khi file audit đã tồn tại
 
@@ -197,10 +197,10 @@ Trong bản M2, validator trả về đối tượng lỗi khi chủ động ph�
 | Phương án khác | Chỉ dùng ca điển hình và một ví dụ cho mỗi nhãn nhanh hơn nhưng dễ bỏ qua sai dấu và dữ liệu thiếu. Chỉ đo tỷ lệ dòng code được chạy cũng chưa chứng minh các điều kiện rule được hiểu đúng. |
 | Lý do lựa chọn | Nhóm ca bám yêu cầu A-07 và các đường rủi ro thực tế. Giá trị bằng ngưỡng thất bại nhánh so sánh nghiêm ngặt, nên các ca tại/sát biên cần được review, kể cả biên tuổi và giảm đúng 30%. |
 | Hệ quả / đánh đổi | Dễ phát hiện lỗi nhỏ làm đổi kết quả, nhưng cần thời gian lập kỳ vọng và bảo trì dữ liệu synthetic. Kiểm tra helper hỗ trợ chẩn đoán lỗi, vẫn cần kiểm tra từ interface công khai. |
-| Rủi ro / giảm thiểu | Không copy implementation thành oracle, giữ null expected cũ hoặc coi approval là PASS runtime. Bộ thiết kế ban đầu 157 ca đã được mở rộng lên 175 ca chính trong M1-02; 81 ca logic nội bộ vẫn là tập riêng. Hải/Việt Đức cần review kỹ thuật và mapping QA/AC/status, canonical reason và nguồn hiện hành. Leader đã phê duyệt policy; PR #7 có test runtime, còn cần đối chiếu mapping QA/AC và SHA freeze. |
+| Rủi ro / giảm thiểu | Không copy implementation thành oracle, giữ null expected cũ hoặc coi approval là PASS runtime. Bộ thiết kế ban đầu 157 ca đã được mở rộng lên 175 ca chính trong M1-02; 81 ca logic nội bộ vẫn là tập riêng. TV2/TV3 cần review kỹ thuật và mapping QA/AC/status, canonical reason và nguồn hiện hành. Leader đã phê duyệt policy; PR #7 có test runtime, còn cần đối chiếu mapping QA/AC và SHA freeze. |
 | Kiểm chứng dự kiến | Giữ public/core/audit/context/error/fixture coverage, 81 Enum/count rows. Kiểm raw normalization, Def/Poss/AllPV/Mixed, chọn rule ưu tiên cao nhất trong Poss và trường hợp rule definite cùng rule ưu tiên cao hơn chỉ possible, numeric crossovers và đủ six approved expected. Sau code cần pytest -q từ clean checkout với business tests và PR CI evidence riêng; không nghiệm thu từ số hàng tài liệu. |
 | Truy vết | Q FR-01–FR-09; NFR-05, NFR-06; A-01–A-09. |
-| Nguồn / trạng thái | APPROVED BY LEAD theo G D09, Q NFR-05, L; OPEN-06 ngày 08/11/2026 đã được chọn, PENDING PEER TECHNICAL REVIEW. E A-07–A-09, T dòng 9–17, W dòng 1–12 là căn cứ hiện trạng. Hải và Việt Đức review chéo fixture/đường lỗi. |
+| Nguồn / trạng thái | APPROVED BY LEAD theo G D09, Q NFR-05, L; OPEN-06 ngày 08/11/2026 đã được chọn, PENDING PEER TECHNICAL REVIEW. E A-07–A-09, T dòng 9–17, W dòng 1–12 là căn cứ hiện trạng. TV2 và TV3 review chéo fixture/đường lỗi. |
 
 ### 5.7. D10 — Benchmark toàn luồng và phép đo phụ logic thuần
 
@@ -231,7 +231,7 @@ Trong bản M2, validator trả về đối tượng lỗi khi chủ động ph�
 | Rủi ro / giảm thiểu | Rule đại diện chỉ là possible; người chỉ đọc `rule_id` có thể hiểu là rule chắc chắn. Leader đã chấp nhận rủi ro, yêu cầu giải thích và kiểm tra không khẳng định sai. Mixed có thể chứa một khả năng phản vệ, nên không diễn đạt kết quả `THEO_DOI` là an toàn. |
 | Kiểm chứng dự kiến | Rà 81 ca logic nội bộ; kiểm null/missing, Def/Poss/AllPV/Mixed, lời giải thích, thứ tự, nhiều UNKNOWN và tối đa 64 khả năng; kiểm cả thiếu tuổi/HATT. Sáu expected §9.4 là thiết kế đã duyệt. Phân tích độc lập 729 trạng thái/18 cấu hình số là bằng chứng thiết kế theo chính sách trước cập nhật; cần đối chiếu lại selector mới, không coi là runtime. Cần test nghiệp vụ, clean checkout/CI và benchmark audit thật. |
 | Truy vết | Requirements FR-02–FR-08, NFR-04/05/07, A-01, A-03–A-05, A-07; Requirements §§3.2, 4.2, 5, 8.2. |
-| Nguồn / trạng thái | D13-E được Huy Đức duyệt ngày 09/11/2026 trong TASK 02G sau khuyến nghị TASK 02F; sau Issue #31, Leader cập nhật cách chọn mã. Issue #15 làm rõ dữ liệu thiếu và phạm vi policy; Issue #31 nêu quy tắc mã đại diện và xác nhận trực tiếp ví dụ MISS-009. Cách nhóm áp dụng cho MISS-013/014 không được TA xác nhận riêng. PR #7 đã có test thực thi và approval trên PR; chưa có bằng chứng mọi thành viên đã peer technical review đầy đủ. |
+| Nguồn / trạng thái | D13-E được TV1 duyệt ngày 09/11/2026 trong TASK 02G sau khuyến nghị TASK 02F; sau Issue #31, Leader cập nhật cách chọn mã. Issue #15 làm rõ dữ liệu thiếu và phạm vi policy; Issue #31 nêu quy tắc mã đại diện và xác nhận trực tiếp ví dụ MISS-009. Cách nhóm áp dụng cho MISS-013/014 không được TA xác nhận riêng. PR #7 đã có test thực thi và approval trên PR; chưa có bằng chứng mọi thành viên đã peer technical review đầy đủ. |
 
 #### Quy tắc logic và các khả năng
 
@@ -338,16 +338,16 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 
 | Mã | Lựa chọn để đọc nhanh | Phụ trách | Review | Kiểm chứng dự kiến |
 |---|---|---|---|---|
-| OPEN-01 | ContextVar, set/reset bằng token ở ranh giới phiên ngoài input. | Hải | Việt Đức, Huy Đức | Scope/token, cách ly context. |
-| OPEN-02 | Phiên tường minh dùng chung UUID; không có phiên thì tạo UUID tạm cho từng lần gọi, reset trong `finally`. | Hải | Việt Đức, Huy Đức | Cùng phiên, call riêng, reset khi lỗi. |
-| OPEN-03 | Validation và audit cùng lỗi: ưu tiên lỗi audit an toàn ở public boundary. | Việt Đức | Hải, Huy Đức | Ba đường lỗi, message/chaining. |
-| OPEN-04 | Cấu hình path ngoài input, dùng vùng dữ liệu sinh của lần chạy, độc lập cwd. | Việt Đức | Hải, Huy Đức | Path/cwd, thư mục riêng. |
-| OPEN-05 | V1 ghi tuần tự; writer/file có chủ sở hữu theo lần chạy, không hứa concurrent an toàn. | Việt Đức | Hải, Huy Đức | File riêng, không hứa concurrent. |
-| OPEN-06 | Test dùng `tmp_path`, dữ liệu/file riêng và reset context kể cả khi lỗi. | Việt Đức | Hải, Huy Đức | Teardown/order, writer thật và lỗi. |
-| OPEN-07 | Số lượng helper vừa đủ; tách logic rule khỏi I/O và giữ public orchestration. | Hải | Việt Đức, Huy Đức | Ranh giới helper/core/public path. |
-| OPEN-08 | Enum nội bộ TRUE/FALSE/UNKNOWN; so sánh tường minh, dùng AND/OR/NOT theo D13. | Hải | Việt Đức, Huy Đức | Bảng logic, R02 T/U, HATT. |
-| OPEN-09 | Mỗi record open append/write/close bằng cơ chế quản lý tài nguyên. | Việt Đức | Hải, Huy Đức | Write/flush/close, timing thật. |
-| OPEN-10 | `perf_counter_ns`; 100 warm-up; N≥1.000; nearest-rank p50/p95; full-path audit thật. | Việt Đức | Hải, Huy Đức | Chỉ số, đơn vị, protocol và thực đo. |
+| OPEN-01 | ContextVar, set/reset bằng token ở ranh giới phiên ngoài input. | TV2 | TV3, TV1 | Scope/token, cách ly context. |
+| OPEN-02 | Phiên tường minh dùng chung UUID; không có phiên thì tạo UUID tạm cho từng lần gọi, reset trong `finally`. | TV2 | TV3, TV1 | Cùng phiên, call riêng, reset khi lỗi. |
+| OPEN-03 | Validation và audit cùng lỗi: ưu tiên lỗi audit an toàn ở public boundary. | TV3 | TV2, TV1 | Ba đường lỗi, message/chaining. |
+| OPEN-04 | Cấu hình path ngoài input, dùng vùng dữ liệu sinh của lần chạy, độc lập cwd. | TV3 | TV2, TV1 | Path/cwd, thư mục riêng. |
+| OPEN-05 | V1 ghi tuần tự; writer/file có chủ sở hữu theo lần chạy, không hứa concurrent an toàn. | TV3 | TV2, TV1 | File riêng, không hứa concurrent. |
+| OPEN-06 | Test dùng `tmp_path`, dữ liệu/file riêng và reset context kể cả khi lỗi. | TV3 | TV2, TV1 | Teardown/order, writer thật và lỗi. |
+| OPEN-07 | Số lượng helper vừa đủ; tách logic rule khỏi I/O và giữ public orchestration. | TV2 | TV3, TV1 | Ranh giới helper/core/public path. |
+| OPEN-08 | Enum nội bộ TRUE/FALSE/UNKNOWN; so sánh tường minh, dùng AND/OR/NOT theo D13. | TV2 | TV3, TV1 | Bảng logic, R02 T/U, HATT. |
+| OPEN-09 | Mỗi record open append/write/close bằng cơ chế quản lý tài nguyên. | TV3 | TV2, TV1 | Write/flush/close, timing thật. |
+| OPEN-10 | `perf_counter_ns`; 100 warm-up; N≥1.000; nearest-rank p50/p95; full-path audit thật. | TV3 | TV2, TV1 | Chỉ số, đơn vị, protocol và thực đo. |
 
 Đường dẫn audit **mặc định cụ thể khi gọi trực tiếp** ở §5.4.1 đã được Leader chọn, PR #7 đã triển khai và có test; không nhầm với nguyên tắc cấu hình path ngoài input đã chọn tại OPEN-04.
 
@@ -357,7 +357,7 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Đã cân nhắc provider có state chung cho lần chạy tuần tự: ít cơ chế, dễ hiểu nhưng dễ giữ nhầm phiên và rò state giữa tests. Mutable global UUID dùng chung không được chọn.
 - **Đánh đổi và rủi ro:** Quản lý scope/token rõ hơn state dùng chung nhưng phải xử lý mở/kết thúc phiên và teardown. Kế thừa context sang tác vụ mới có thể mang theo UUID; ContextVar không tự giải quyết session management hoặc concurrency toàn diện.
 - **Kiểm chứng cần có:** Set/reset khôi phục context trước đó khi thoát scope; kiểm tra các execution context độc lập không rò UUID, gồm đường exception. Không suy ra khả năng ghi chung file đồng thời.
-- **Phụ trách/review:** Hải chủ trì; Việt Đức, Huy Đức review.
+- **Phụ trách/review:** TV2 chủ trì; TV3, TV1 review.
 
 ### 8.3. OPEN-02 — Không có UUID context
 
@@ -365,7 +365,7 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Đã loại cơ chế tạo UUID mặc định rồi giữ lại cho mọi call độc lập vì gắn nhầm các phiên. Bắt buộc caller mở phiên và báo lỗi khi thiếu scope làm direct call không hoàn thành audit; không chọn.
 - **Đánh đổi và rủi ro:** Tạo UUID mới cho mỗi call độc lập có chi phí nhỏ và không liên kết chúng thành một phiên dài; muốn liên kết thao tác phải mở explicit session. Quên reset khi exception hoặc giữ UUID tạm trong default/provider sẽ nối nhầm phiên. Reset/khôi phục token trong finally; không tái sử dụng UUID tạm giữa hai call độc lập.
 - **Kiểm chứng cần có:** Nhiều classify trong một explicit scope có cùng UUID; hai call không scope có UUID hợp lệ khác nhau; validation/audit exception vẫn reset; không rò giữa tests hoặc execution contexts.
-- **Phụ trách/review:** Hải chủ trì; Việt Đức, Huy Đức review.
+- **Phụ trách/review:** TV2 chủ trì; TV3, TV1 review.
 
 ### 8.4. OPEN-03 — Ưu tiên lỗi validation và audit
 
@@ -373,7 +373,7 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Giữ TypeError/ValueError công khai khi audit cũng lỗi giúp caller nhận lỗi input trước, nhưng cần kênh vận hành khác và có thể che thất bại audit. Không chọn; không thêm telemetry.
 - **Đánh đổi và rủi ro:** Trong lỗi kép caller nhận lỗi audit thay vì loại lỗi input đầu tiên; test riêng validation để không che mapping D04. Exception chaining hoặc message có thể lộ raw input; public error phải an toàn, không giả định INVALID_INPUT đã được lưu.
 - **Kiểm chứng cần có:** (1) Invalid + audit thành công: có INVALID_INPUT, raise TypeError/ValueError. (2) Valid + audit thất bại: lỗi audit, không trả thành công. (3) Invalid + audit thất bại: lỗi audit ưu tiên, không cam kết record, không lộ input qua message/chaining. Tên exception audit là chi tiết implement.
-- **Phụ trách/review:** Việt Đức chủ trì; Hải, Huy Đức review.
+- **Phụ trách/review:** TV3 chủ trì; TV2, TV1 review.
 
 ### 8.5. OPEN-04 — Vị trí file JSONL
 
@@ -381,7 +381,7 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Path tương đối cố định theo working directory ít cấu hình nhưng phụ thuộc nơi chạy, dễ trộn log hoặc đưa log vào checkout. Không chọn; chưa cần database/logging service.
 - **Đánh đổi và rủi ro:** Cần cung cấp/kiểm tra cấu hình path và quyền ghi; đổi lại test có thể chọn thư mục riêng. Path sai hoặc không ghi được gây fail-closed. Không commit audit runtime; chỉ đề xuất .gitignore ở M2 nếu cần, không sửa trong task này.
 - **Kiểm chứng cần có:** Đổi cwd nhưng dùng cấu hình path vẫn ghi đúng nơi; test path riêng bằng tmp_path; lỗi mở/ghi không trả thành công. Đường dẫn cụ thể đã được triển khai theo §5.4.1; tiếp tục đối chiếu SHA freeze.
-- **Phụ trách/review:** Việt Đức chủ trì; Hải, Huy Đức review.
+- **Phụ trách/review:** TV3 chủ trì; TV2, TV1 review.
 
 ### 8.6. OPEN-05 — Phạm vi ghi đồng thời
 
@@ -389,23 +389,23 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Lock trong tiến trình có thể bảo vệ nhiều thread nhưng thêm state/test và vẫn không bảo vệ nhiều process; không chọn cho V1.
 - **Đánh đổi và rủi ro:** Không cam kết thread-safe hoặc process-safe khi cùng ghi một file. Test cần cách ly dùng file khác nhau. ContextVar chỉ cô lập ngữ cảnh, không bảo đảm atomicity của JSONL write. Nếu cần nhiều tác vụ dùng chung file, phải review lại phạm vi trước khi mở rộng.
 - **Kiểm chứng cần có:** Kiểm tra writer/file thuộc lần chạy tuần tự đã công bố; test/context khác dùng file riêng. Không dùng kiểm chứng ContextVar để tuyên bố file thread/process-safe.
-- **Phụ trách/review:** Việt Đức chủ trì; Hải, Huy Đức review.
+- **Phụ trách/review:** TV3 chủ trì; TV2, TV1 review.
 
 ### 8.7. OPEN-06 — Test isolation
 
 - **Lựa chọn và lý do:** pytest tmp_path và fixture quản lý/reset context kể cả khi test lỗi. Tận dụng pytest sẵn có và thư mục riêng từng test, không cần hạ tầng mới. [PY2]
 - **Phương án khác:** Dùng chung file rồi xóa trước mỗi test ít fixture nhưng dễ phụ thuộc thứ tự, đè dữ liệu nhau và khó debug; không chọn.
-- **Đánh đổi và rủi ro:** Phải viết teardown/fixture rõ, đổi lại test có thể độc lập thứ tự và quan sát I/O thật. Fixture lỗi trước teardown hoặc scope quá rộng có thể giữ context/file dùng chung. Hải và Việt Đức review chéo core/audit fixtures.
+- **Đánh đổi và rủi ro:** Phải viết teardown/fixture rõ, đổi lại test có thể độc lập thứ tự và quan sát I/O thật. Fixture lỗi trước teardown hoặc scope quá rộng có thể giữ context/file dùng chung. TV2 và TV3 review chéo core/audit fixtures.
 - **Kiểm chứng cần có:** Mỗi test dùng tmp_path phù hợp; reset cả khi test/validation/audit lỗi; direct call và explicit session; writer thành công/thất bại. Rule test thuần được phép, public integration tests kiểm tra audit thật khi cần; không dùng runtime file chung ngoài kiểm soát.
-- **Phụ trách/review:** Việt Đức chủ trì; Hải, Huy Đức review.
+- **Phụ trách/review:** TV3 chủ trì; TV2, TV1 review.
 
 ### 8.8. OPEN-07 — Ranh giới helper
 
 - **Lựa chọn và lý do:** Ít helper theo trách nhiệm, rule evaluation tách I/O, classify điều phối công khai. Trách nhiệm validation, R01/R02/R03, điều kiện sốc, ưu tiên kết quả, explanation, writer và public orchestration bám contract và dễ test trong M2.
 - **Phương án khác:** Một lõi thuần lớn giảm số điểm nối nhưng khó review nhiều nhánh validation/UNKNOWN. Framework hoặc plugin system tăng abstraction chưa có nhu cầu; không chọn.
-- **Đánh đổi và rủi ro:** Cần thống nhất dữ liệu truyền giữa helper; không bắt mỗi trách nhiệm thành một function/file riêng. Hải chọn tên và số lượng tối thiểu dễ hiểu. Tách vụn hoặc helper có side effect ẩn làm luồng khó theo dõi. Review sơ đồ gọi và trách nhiệm trước code.
+- **Đánh đổi và rủi ro:** Cần thống nhất dữ liệu truyền giữa helper; không bắt mỗi trách nhiệm thành một function/file riêng. TV2 chọn tên và số lượng tối thiểu dễ hiểu. Tách vụn hoặc helper có side effect ẩn làm luồng khó theo dõi. Review sơ đồ gọi và trách nhiệm trước code.
 - **Kiểm chứng cần có:** Helper rule không file I/O; public signature giữ nguyên, direct call vẫn audit; kiểm chứng cả kết quả helper và phối hợp public, không chỉ test chiếu theo implementation.
-- **Phụ trách/review:** Hải chủ trì; Việt Đức, Huy Đức review.
+- **Phụ trách/review:** TV2 chủ trì; TV3, TV1 review.
 
 ### 8.9. OPEN-08 — Representation logic ba trạng thái
 
@@ -413,11 +413,11 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Bool kèm sentinel UNKNOWN hoặc tuple giá trị/độ xác định ít cấu trúc nhưng trộn kiểu, dễ đảo nghĩa và dùng nhầm truthiness. Không chọn.
 - **Đánh đổi và rủi ro:** Thêm kiểu/toán tử nội bộ; Enum Python vẫn có truthiness nên phải so sánh trạng thái tường minh, không dùng if state hoặc and/or/not của Python để suy diễn Enum. Raw missing/null khác Enum; UNKNOWN không lọt output. HATT UNKNOWN khác lựa chọn output theo TA; D13-E giữ Def/Poss và canonical provenance, không nói rule đại diện là definite. PR #7 đã có test runtime cho các trạng thái; tiếp tục đối chiếu phạm vi review và SHA freeze.
 - **Kiểm chứng cần có:** Giữ AND/OR/NOT/R02 T-U; mapping missing/null→UNKNOWN đã duyệt D13-E; test chọn ưu tiên cao nhất trong Poss khi AllPV, trường hợp definite cùng possible ưu tiên cao hơn, Mixed, canonical explanation và age/BP. TA-EX-01–13/sáu expected §9.4; không field/output/status mới, không truthiness.
-- **Phụ trách/review:** Hải chủ trì; Việt Đức, Huy Đức review.
+- **Phụ trách/review:** TV2 chủ trì; TV3, TV1 review.
 
 ### 8.10. OPEN-09 — Vòng đời ghi audit
 
-**JSONL sau ghi dở — Leader chọn hướng Hải; PR #7 đã triển khai và có test:** Writer tuần tự không tự xóa đoạn đuôi. Nếu file không kết thúc newline, thêm newline tách trước record mới; giữ nguyên đuôi, kể cả record JSON hợp lệ thiếu newline. Record mới phải đọc được riêng; file chứa dòng cũ hỏng vẫn không toàn vẹn. Công cụ truy vấn có thể bỏ qua dòng lỗi và báo số/vị trí, không lộ nội dung nhạy cảm. Lỗi ghi/đóng hoặc kiểm đuôi thất bại vẫn fail-closed; không cam kết concurrency hoặc durability sau mất điện. Test file thật với ghi một phần, JSON hợp lệ thiếu newline, file trống, lỗi I/O và context. Công cụ trả mã 3 khi đọc được một phần và bỏ qua dòng lỗi; không coi việc đọc được một số dòng là toàn file hợp lệ. Benchmark full path có số đo sơ bộ, cần đối chiếu trên SHA freeze.
+**JSONL sau ghi dở — Leader chọn hướng TV2; PR #7 đã triển khai và có test:** Writer tuần tự không tự xóa đoạn đuôi. Nếu file không kết thúc newline, thêm newline tách trước record mới; giữ nguyên đuôi, kể cả record JSON hợp lệ thiếu newline. Record mới phải đọc được riêng; file chứa dòng cũ hỏng vẫn không toàn vẹn. Công cụ truy vấn có thể bỏ qua dòng lỗi và báo số/vị trí, không lộ nội dung nhạy cảm. Lỗi ghi/đóng hoặc kiểm đuôi thất bại vẫn fail-closed; không cam kết concurrency hoặc durability sau mất điện. Test file thật với ghi một phần, JSON hợp lệ thiếu newline, file trống, lỗi I/O và context. Công cụ trả mã 3 khi đọc được một phần và bỏ qua dòng lỗi; không coi việc đọc được một số dòng là toàn file hợp lệ. Benchmark full path có số đo sơ bộ, cần đối chiếu trên SHA freeze.
 
 
 
@@ -425,7 +425,7 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Giữ stream theo phiên và flush mỗi record giảm open/close nhưng thêm state và đường teardown; chưa chọn cho M2. Chỉ cân nhắc tối ưu qua đề xuất/review sau số liệu.
 - **Đánh đổi và rủi ro:** Mở/đóng từng record tốn I/O hơn stream dài; close/flush không đồng nghĩa dữ liệu bền vững sau mất điện. Không mặc định fsync hoặc durability production. Lỗi write/flush/close phải được nhận biết theo fail-closed; có thể có dòng chưa hoàn chỉnh. Không báo thành công trước hoàn tất bước ghi theo policy.
 - **Kiểm chứng cần có:** Thử lỗi mở/write/flush/close và xác nhận public không báo hoàn tất thành công; benchmark chính đo open/write/close audit thực, không mock writer hoặc giữ record đến cuối lô rồi coi call trước đã hoàn tất.
-- **Phụ trách/review:** Việt Đức chủ trì; Hải, Huy Đức review.
+- **Phụ trách/review:** TV3 chủ trì; TV2, TV1 review.
 
 ### 8.11. OPEN-10 — Warm-up và percentile benchmark
 
@@ -433,7 +433,7 @@ TypeError/ValueError cho invalid thực sự, public orchestration, fail-closed 
 - **Phương án khác:** Số warm-up khác có lý do và percentile nội suy tuyến tính là phương án khả thi đã cân nhắc, nhưng có thêm quy ước và khó so tái lập nếu dùng mặc định thư viện. Leader chọn 100/nearest-rank.
 - **Đánh đổi và rủi ro:** Nearest-rank lấy một mẫu nên percentile có bước nhảy. Warm-up cố định không bảo đảm loại mọi nhiễu; phải công bố môi trường/cấu hình và không chọn lọc mẫu. Sai ceil/chỉ số từ 1, tính cả warm-up, chia nhầm ns/ms hoặc bỏ I/O làm sai kết quả. Đã có benchmark thực sơ bộ; chưa có kết luận A-10 trên SHA freeze.
 - **Kiểm chứng cần có:** Sắp N mẫu tăng dần, vị trí ceil(p×N) theo chỉ số 1; p=0,50/0,95, ns chia 1.000.000 ra ms. Loại 100 warm-up; đo N≥1.000 full public path có open/write/close thật. Công bố Python, OS, CPU/hardware, số lượt, dữ liệu synthetic và I/O; báo p50/p95, kiểm tra p95<100 ms. Logic thuần báo riêng.
-- **Phụ trách/review:** Việt Đức chủ trì; Hải, Huy Đức review.
+- **Phụ trách/review:** TV3 chủ trì; TV2, TV1 review.
 
 ### 8.12. Thời điểm review và bằng chứng
 
@@ -477,7 +477,7 @@ Theo [Integration Test Plan hiện hành](https://github.com/Huy-duc-1211/ktpmud
 
 - [PR #3](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/pull/3) đã tích hợp **175 ca thiết kế chính** (từ baseline 157 ca) và **81 ca logic nội bộ**; [PR #4](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/pull/4) đã tích hợp QA Matrix ánh xạ A-01–A-11. Đây là **test design tại M1**, không tự là pytest thực thi. PR #7 sau đó bổ sung bộ pytest; xem TEST_REPORT.
 - Bộ ca được đối chiếu tại mốc có **36 invalid** (28 TypeError, 8 ValueError), **8 ca nullable hợp lệ** `INV-001/017/021/025/029/033/037/043`; riêng `INV-043` kỳ vọng `SOC_PHAN_VE/R-SOC`. `AUD-002` nay dùng chuỗi `"true"` nên là TypeError/INVALID_INPUT nếu audit thành công. Các số lịch sử 35 invalid/9 nullable là bản fixture cũ.
-- Hải là tác giả bản M1-02 gốc; Việt Đức là tác giả QA M1-03 gốc. Huy Đức phụ trách các bản sửa và tích hợp với công cụ AI hỗ trợ. Approval PR và tài liệu đã merge **không** chứng minh Hải/Việt Đức đã review kỹ thuật vòng cuối, hoặc CI/runtime đạt. Cần lưu review thực chất và bằng chứng chạy. Sau cập nhật chọn mã, Test Plan, CSV, QA Matrix và các tài liệu phụ thuộc được cập nhật ở mức thiết kế: bốn ca `MISS-013`, `MISS-014`, `TA15-BOOL3-NULL` và `TA15-BOOL3-MISSING` dự kiến `R02-PV`/CANONICAL. PR #7 sau đó đã có pytest và CI; đối chiếu bằng chứng từng ca và phạm vi review tại SHA freeze.
+- TV2 là tác giả bản M1-02 gốc; TV3 là tác giả QA M1-03 gốc. TV1 phụ trách các bản sửa và tích hợp với công cụ AI hỗ trợ. Approval PR và tài liệu đã merge **không** chứng minh TV2/TV3 đã review kỹ thuật vòng cuối, hoặc CI/runtime đạt. Cần lưu review thực chất và bằng chứng chạy. Sau cập nhật chọn mã, Test Plan, CSV, QA Matrix và các tài liệu phụ thuộc được cập nhật ở mức thiết kế: bốn ca `MISS-013`, `MISS-014`, `TA15-BOOL3-NULL` và `TA15-BOOL3-MISSING` dự kiến `R02-PV`/CANONICAL. PR #7 sau đó đã có pytest và CI; đối chiếu bằng chứng từng ca và phạm vi review tại SHA freeze.
 
 **Đối chiếu thiết kế theo selector mới** (chưa phải kết quả test):
 
@@ -489,7 +489,7 @@ A-11 đã được đối chiếu disclaimer tại commit README `4482e4f` (§9)
 
 ### 9.4. Sáu expected D13-E đã được Leader phê duyệt — bàn giao TASK 02E
 
-**Expected theo D13-E được Leader duyệt ngày 09/11/2026**, dựa trên fixture gốc của Hải. Với MISS-009 thiếu khóa, thầy xác nhận mức và mã tại Issue #31. Tại mốc PR #3/#4, CSV/QA đã tích hợp nhưng chưa có bằng chứng chạy engine hoặc peer technical review đầy đủ. PR #7 sau đó bổ sung test và CI; xem TEST_REPORT.
+**Expected theo D13-E được Leader duyệt ngày 09/11/2026**, dựa trên fixture gốc của TV2. Với MISS-009 thiếu khóa, thầy xác nhận mức và mã tại Issue #31. Tại mốc PR #3/#4, CSV/QA đã tích hợp nhưng chưa có bằng chứng chạy engine hoặc peer technical review đầy đủ. PR #7 sau đó bổ sung test và CI; xem TEST_REPORT.
 
 | Test ID | muc_do | rule_id | Attribution / explanation bắt buộc |
 |---|---|---|---|
@@ -511,7 +511,7 @@ SUCCESS chỉ khi thao tác phân loại hợp lệ và writer hoàn tất. Các
 | **Unexpected internal exception** | Leader chọn ghi INTERNAL_ERROR khi validator bất ngờ lỗi hoặc rule lỗi nội bộ, giữ bốn trường; báo RuntimeError nếu ghi thành công, ưu tiên AuditError an toàn nếu ghi thất bại. Không log input; PR #7 đã có test lỗi bất ngờ ở validation/writer, cần tiếp tục đối chiếu phạm vi review và SHA freeze. |
 | **UUID/concurrency, writer failure** | Kiểm reset, không rò context và không hứa thread/process-safe; kiểm open/write/flush/close, lỗi kép và privacy. |
 | **Kiểm thử/CI/benchmark** | `pytest.ini` theo Issue #16; PR #7 đã merge và [CI](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/actions/runs/44114089165) tại `7a8da1e` đạt 490 test, 3 test Windows skip. [CI ứng viên `4be2751`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/actions/runs/44134696873) thành công; [benchmark](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/blob/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a/docs/testing/BENCHMARK_REPORT.md) có 1.000 mẫu và p95 dưới ngưỡng trên `/tmp` tmpfs. Cần xác nhận lại trên SHA/tag Freeze. |
-| **Review của nhóm** | Leader tiếp tục hậu kiểm thủ công; Hải và Việt Đức đối chiếu core/audit/Test Plan/QA, ghi lại nhận xét thực tế trước các thay đổi tiếp theo. |
+| **Review của nhóm** | Leader tiếp tục hậu kiểm thủ công; TV2 và TV3 đối chiếu core/audit/Test Plan/QA, ghi lại nhận xét thực tế trước các thay đổi tiếp theo. |
 
 **Thực hiện sau M1:** Dev ưu tiên classifier + tests; QA phụ trách audit/privacy/CI/benchmark; Lead kiểm yêu cầu, đối chiếu Rule Design và nghiệm thu thực tế. Không tuyên bố pass chỉ từ tài liệu; các thay đổi policy phải được review và duyệt lại bởi người phụ trách. Không để AI tự merge/phát hành/xác nhận bài đạt.
 

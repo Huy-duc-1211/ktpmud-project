@@ -1,8 +1,8 @@
 # Hồ sơ nộp bài — Track A · Dr May Day Rule Engine Sprint
 
-- Nhóm `173820_n27`, lớp `173820`; thành viên và MSSV trong [submission.json](submission.json) và [CONTRIBUTIONS.md](artifacts/CONTRIBUTIONS.md).
+- Nhóm `173820_n27`, lớp `173820`; mã thành viên trong [submission.json](submission.json) và [CONTRIBUTIONS.md](artifacts/CONTRIBUTIONS.md).
 - [Draft PR #39](https://github.com/fossbk-spec/ktpmud-project/pull/39) được mở cho PC-2 ngày 17/11/2026. Nội dung đã đối chiếu với commit merge PR #10 và CI của commit này; tag `rc1` đã được tạo trên đúng SHA đó.
-- Fork code: [Huy-duc-1211/ktpmud-bkt-ruleengine-starter](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter); commit sau merge [PR #10 `7af8d47`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/commit/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a), gồm mã/test đã có từ `4be2751` và hồ sơ QA/AI-use.
+- Fork code: [TV1-duc-1211/ktpmud-bkt-ruleengine-starter](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter); commit sau merge [PR #10 `7af8d47`](https://github.com/Huy-duc-1211/ktpmud-bkt-ruleengine-starter/commit/7af8d47fd410b96dcdb4b7caccd48580ce07cf4a), gồm mã/test đã có từ `4be2751` và hồ sơ QA/AI-use.
 - Starter: tag [`bkt-2026-v1`](https://github.com/fossbk-spec/ktpmud-bkt-ruleengine-starter/tree/bkt-2026-v1), SHA `1c0a5b11fe8ea2b8a3126665cfe13ff551ad3469`.
 
 Mô-đun Python nhận input synthetic theo Decision Table, `classify(patient)` trả mức/mã rule/lý do và ghi audit JSONL bốn trường. Không dùng dữ liệu bệnh nhân thật và không đưa lời khuyên điều trị.
